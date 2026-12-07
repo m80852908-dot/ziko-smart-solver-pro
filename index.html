@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111126">
+  <title>ZIKO SMART SOLVER PRO</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark">Z</div>
+      <div>
+        <div class="brand">ZIKO <span>SMART SOLVER PRO</span></div>
+        <div class="tagline">منصتك الذكية للتعلّم والفهم</div>
+      </div>
+      <div class="status"><i></i> النظام الأساسي</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">SMART EDUCATION PLATFORM</div>
+      <h1>افهم السؤال،<br><em>وابنِ الحل بنفسك.</em></h1>
+      <p>مساعد تعليمي لتحليل الأسئلة وتوضيح خطوات الحل بطريقة منظمة.</p>
+      <div class="chips"><span>QUREO</span><span>SPRIX</span><span>مساعد تعليمي</span></div>
+    </section>
+
+    <section class="workspace">
+      <div class="section-head">
+        <div><small>مساحة العمل</small><h2>ابدأ بسؤالك</h2></div>
+        <div class="spark">✦</div>
+      </div>
+      <label for="question">اكتب السؤال أو الصق نصه هنا</label>
+      <textarea id="question" placeholder="اكتب السؤال بالتفصيل..."></textarea>
+      <button id="send">إرسال السؤال <span>←</span></button>
+      <div id="result" class="result" aria-live="polite">ستظهر نتيجة المعالجة هنا.</div>
+      <p class="privacy">لا تكتب كلمة مرورك أو بيانات دخولك إلى أي منصة هنا.</p>
+    </section>
+
+    <footer>© 2026 ZIKO SMART SOLVER PRO <span>•</span> الإصدار الأولي</footer>
+  </main>
+  <script>
+    const sendButton = document.getElementById("send");
+    const questionBox = document.getElementById("question");
+    const resultBox = document.getElementById("result");
+
+    sendButton.addEventListener("click", async () => {
+      const question = questionBox.value.trim();
+      if (!question) {
+        resultBox.textContent = "اكتب السؤال أولاً.";
+        return;
+      }
+      sendButton.disabled = true;
+      resultBox.textContent = "جارٍ إرسال السؤال...";
+      try {
+        const response = await fetch("/ask", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({question})
+        });
+        const data = await response.json();
+        resultBox.textContent = data.message || "حدث خطأ غير متوقع.";
+      } catch (error) {
+        resultBox.textContent = "تعذر الاتصال بالخادم. حاول مرة أخرى.";
+      } finally {
+        sendButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
